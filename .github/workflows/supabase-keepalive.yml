@@ -1,13 +1,39 @@
 name: Keep Supabase project active
 
-# Supabase pauses a free-tier project after ~7 days with zero API activity
-# (docs: https://supabase.com/docs/guides/platform/free-project-pausing).
-# Any request counts, so a bare REST ping every 3 days is enough margin to
-# never hit that window, without needing anyone to remember to log in.
+# Supabase pauses a Free plan project that shows *low* activity over 7 days --
+# "a few user requests to the database each day" is what its docs call enough
+# (https://supabase.com/docs/guides/platform/free-project-pausing). The old
+# one-ping-every-3-days schedule assumed only *zero* activity counted, and the
+# project paused in late October 2026 anyway. So: three real table reads every
+# 6 hours, i.e. a dozen a day.
+#
+# A failed run opens a GitHub issue (which emails the repo owner) and a later
+# good run closes it, so an outage can't sit unnoticed the way that one did
+# for a month.
+#
+# GitHub also switches off scheduled workflows in a public repo after 60 days
+# without a commit. Re-enabling this workflow through the API on every run
+# resets that clock without making commits (a commit to main would redeploy
+# the site).
 on:
   schedule:
-    - cron: "0 12 */3 * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "Pretend the ping failed, to check the alert issue gets opened"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: write
+
+env:
+  ISSUE_TITLE: "Supabase keep-alive is failing"
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
 
 jobs:
   ping:
@@ -15,6 +41,9 @@ jobs:
     steps:
       - name: Ping Supabase REST endpoint
         run: |
+          if [ "${{ inputs.test_alert }}" = "true" ]; then
+            echo "test_alert is on: failing on purpose."; exit 1
+          fi
           # PostgREST wants both headers, not just apikey -- an apikey-only
           # request against the new sb_publishable_* key format came back
           # 401 when this was first tested live, not the clean 200 a real
@@ -23,12 +52,38 @@ jobs:
           # since that's the exact anon-readable view schema.sql grants,
           # so a regression in those grants would fail this too, not just
           # silently report success while touching nothing real.
-          status=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}" \
-            "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/cartridge_popularity?select=cartridge&limit=1")
-          echo "Response status: $status"
-          case "$status" in
-            2??) ;;
-            *) echo "Expected a 2xx response, got $status."; exit 1 ;;
-          esac
+          for i in 1 2 3; do
+            status=$(curl -s -o /dev/null -w "%{http_code}" \
+              -H "apikey: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}" \
+              -H "Authorization: Bearer ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}" \
+              "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/cartridge_popularity?select=cartridge&limit=1") || true
+            echo "Request $i: $status"
+            case "$status" in
+              2??) ;;
+              *) echo "Expected a 2xx response, got $status."; exit 1 ;;
+            esac
+            sleep 5
+          done
+
+      - name: Open an issue on failure
+        if: failure()
+        run: |
+          open=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number -q '.[0].number')
+          if [ -n "$open" ]; then
+            echo "Issue #$open is already open; not opening another."
+            exit 0
+          fi
+          gh issue create --title "$ISSUE_TITLE" --body "@${{ github.repository_owner }} the scheduled Supabase ping failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          Sign-in, account sync and the cartridge popularity counts are probably down. If the Supabase dashboard shows the project as paused, resume it there. This issue closes itself after the next good run."
+
+      - name: Close the issue once it's working again
+        if: success()
+        run: |
+          for n in $(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number -q '.[].number'); do
+            gh issue close "$n" --comment "Supabase answered again: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          done
+
+      - name: Keep this schedule from being switched off
+        if: always()
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"

@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { C, label } from "./theme.js";
 import { COMMERCIAL_AMMO } from "../data/commercialAmmo.js";
+import { filterOptions } from "../filterOptions.js";
 
 // The full explanation (why it's approximated, how) lives once in Help's
 // FAQ -- this is the terse, just-in-time version: shown only on a load
@@ -357,12 +358,14 @@ function AddFilterPicker({ placeholder, options, onPick }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return (q ? options.filter((o) => o.toLowerCase().includes(q)) : options).slice(0, 50);
-  }, [options, query]);
+  const filtered = useMemo(() => filterOptions(options, query), [options, query]);
 
   useEffect(() => setHighlight(0), [query, options]);
+  // The list scrolls now that it holds every option, so arrow keys have to
+  // carry the highlighted row into view.
+  useEffect(() => {
+    if (open) document.getElementById(`${id}-opt-${highlight}`)?.scrollIntoView({ block: "nearest" });
+  }, [id, open, highlight]);
 
   const commit = (opt) => { onPick(opt); setQuery(""); setOpen(false); };
   const listboxId = `${id}-listbox`;

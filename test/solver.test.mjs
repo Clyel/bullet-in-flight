@@ -12,6 +12,8 @@ import { dopeColumnKeys } from "../src/tableColumns.js";
 import { describeShot, answerChoices, pickAnswerRow } from "../src/describeShot.js";
 import { staleBcOrigin } from "../src/staleBc.js";
 import { parseLastForm, serializeLastForm } from "../src/lastForm.js";
+import { filterOptions } from "../src/filterOptions.js";
+import { COMMERCIAL_AMMO } from "../src/data/commercialAmmo.js";
 
 const ref = JSON.parse(readFileSync(new URL("./fixtures/reference.json", import.meta.url)));
 
@@ -570,6 +572,12 @@ console.log(`${zeroOk ? "pass" : "FAIL"}  zero crossings   near ${nearZero?.toFi
     "your bullet lands 14.8 in (1.4 MIL) below where you aimed.");
   eq("answer line: metric lengths, same angle", describeShot(row, { system: "metric" }).height,
     "your bullet lands 37.6 cm (4.7 MOA) below where you aimed.");
+
+  const calibers = [...new Set(COMMERCIAL_AMMO.map((a) => a.cartridge))].sort((a, b) => a.localeCompare(b));
+  eq("filter options: no query lists every caliber, uncapped", filterOptions(calibers, "").length, calibers.length);
+  eq("filter options: a blank query counts as no query", filterOptions(calibers, "   ").length, calibers.length);
+  eq("filter options: the last caliber alphabetically is reachable", filterOptions(calibers, "").at(-1), calibers.at(-1));
+  eq("filter options: typing narrows case-insensitively", filterOptions(["30-06 Springfield", "308 Win", "6.5 Creedmoor"], " CREED "), ["6.5 Creedmoor"]);
 }
 
 console.log(failures ? `\n${failures} FAILING` : "\nAll checks passed.");

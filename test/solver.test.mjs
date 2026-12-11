@@ -13,6 +13,7 @@ import { describeShot, answerChoices, pickAnswerRow } from "../src/describeShot.
 import { staleBcOrigin } from "../src/staleBc.js";
 import { parseLastForm, serializeLastForm } from "../src/lastForm.js";
 import { filterOptions } from "../src/filterOptions.js";
+import { startingFormFor } from "../src/startingForm.js";
 import { COMMERCIAL_AMMO } from "../src/data/commercialAmmo.js";
 
 const ref = JSON.parse(readFileSync(new URL("./fixtures/reference.json", import.meta.url)));
@@ -577,6 +578,14 @@ console.log(`${zeroOk ? "pass" : "FAIL"}  zero crossings   near ${nearZero?.toFi
   eq("filter options: no query lists every caliber, uncapped", filterOptions(calibers, "").length, calibers.length);
   eq("filter options: a blank query counts as no query", filterOptions(calibers, "   ").length, calibers.length);
   eq("filter options: the last caliber alphabetically is reachable", filterOptions(calibers, "").at(-1), calibers.at(-1));
+  const startDefs = { maxRangeYd: "500", tableStepYd: "100", zeroRangeYd: "200", sightHeightIn: "1.5" };
+  eq("starting form: Imperial is the plain defaults", startingFormFor(startDefs, {}, "imperial"), startDefs);
+  eq("starting form: Metric keeps the same shown 500 m / 100 m, in yards",
+    startingFormFor(startDefs, {}, "metric"), { ...startDefs, maxRangeYd: "546.81", tableStepYd: "109.36" });
+  eq("starting form: the saved rig overrides defaults, other fields untouched",
+    startingFormFor(startDefs, { sightHeightIn: "2.1" }, "metric").sightHeightIn, "2.1");
+  eq("starting form: zero range is a real distance and is not rewritten",
+    startingFormFor(startDefs, {}, "metric").zeroRangeYd, "200");
   eq("filter options: typing narrows case-insensitively", filterOptions(["30-06 Springfield", "308 Win", "6.5 Creedmoor"], " CREED "), ["6.5 Creedmoor"]);
 }
 

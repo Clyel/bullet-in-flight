@@ -5,6 +5,7 @@ import SummaryStrip from "./components/SummaryStrip.jsx";
 import AnswerLine from "./components/AnswerLine.jsx";
 import IntroStrip from "./components/IntroStrip.jsx";
 import { staleBcOrigin } from "./staleBc.js";
+import { startingFormFor } from "./startingForm.js";
 import { loadLastForm, saveLastForm, clearLastForm } from "./lastForm.js";
 import { answerChoices, pickAnswerRow } from "./describeShot.js";
 import TrajectoryChart from "./components/TrajectoryChart.jsx";
@@ -99,7 +100,8 @@ export default function Calculator() {
   const { rig: storedRig, saveRig } = useMyRig();
   // Where the shooter left off on this device (lastForm.js), or null on a first visit.
   const [restored] = useState(() => loadLastForm(DEFAULTS));
-  const [v, setState] = useState(() => ({ ...DEFAULTS, ...getMyRig(), ...(restored?.form ?? {}) }));
+  const { system } = useUnits();
+  const [v, setState] = useState(() => ({ ...startingFormFor(DEFAULTS, getMyRig(), system), ...(restored?.form ?? {}) }));
   // Current form for the stable setters below (they close over nothing else).
   const vRef = useRef(v);
   vRef.current = v;
@@ -147,7 +149,6 @@ export default function Calculator() {
   }, []);
 
   const { savedLoads, saveError, save, remove, importCount, runImport, dismissImport, signedIn } = useSavedLoads();
-  const { system } = useUnits();
   const [saveName, setSaveName] = useState("");
   // Whether the user has deliberately claimed the name field -- typed into
   // it, cleared it, or (via handleEditSaved) it was pre-filled with a real
@@ -212,7 +213,7 @@ export default function Calculator() {
   // actually changed from where this visit started, so a first-time visitor
   // who only looks leaves no trace; a form that's back to the starting
   // example clears the memory instead of storing it.
-  const startingForm = useMemo(() => ({ ...DEFAULTS, ...storedRig }), [storedRig]);
+  const startingForm = useMemo(() => startingFormFor(DEFAULTS, storedRig, system), [storedRig, system]);
   const changedFromStart = Object.keys(DEFAULTS).some((k) => v[k] !== startingForm[k]);
   const initialV = useRef(v);
   const latest = useRef(null);
@@ -435,7 +436,7 @@ export default function Calculator() {
   };
 
   const handleStartOver = () => {
-    setState({ ...DEFAULTS, ...storedRig });
+    setState(startingForm);
     setRigTouched(false);
     setBcOrigin(null);
     setBcOverridden(false);

@@ -206,9 +206,9 @@
 
   <section id="quickstart">
     <h2>Quick start</h2>
-    <p>The Calculator tab opens on an example 30-06 load, so you're looking at a real answer before you
-      type anything. To get <em>your</em> answer: pick your ammo, check your zero, then read the
-      sentence at the top of the results. Four moves:</p>
+    <p>The first time you open the Calculator it shows an example 30-06 load, so you're looking at a real
+      answer before you type anything. To get <em>your</em> answer: pick your ammo, check your zero, then
+      read the sentence at the top of the results. Four moves:</p>
     <div class="steps">
       <div class="step">
         <div class="n">1</div>
@@ -238,8 +238,15 @@
           Optimal Zero, so you never retype the same load twice.</p></div>
       </div>
     </div>
-    <p>On your very first visit a short "New here?" note repeats that path; tap "Got it" and it
-      doesn't come back.</p>
+    <p>A short "New here?" note repeats that path the first time. It goes away when you tap "Got it" — and
+      it also stays away once the app has anything stored on your device, such as the numbers you last
+      worked with or your choice of Imperial or Metric.</p>
+    <p>After that the Calculator reopens on <em>your</em> numbers, not the example: it remembers everything
+      you were last working with on this device, so you can leave and come back (or switch tabs and
+      return) without retyping. A <strong>Start over</strong> link appears near the top of the form as soon
+      as your numbers differ from the example. Tap it and the app asks "Go back to the example load?" —
+      "Yes, start over" resets the form (your Imperial or Metric choice stays), "Keep my numbers" leaves
+      everything as it was.</p>
     <figure class="shot" style="max-width:340px;">
       <img src="images/first-visit-form.png" alt="Calculator's input form on a first visit: Step 1 (The load) open with the catalog search box, Caliber and Manufacturer filter chips, a locked 172gr 2825 fps G7 0.265 summary with an Edit numbers link, a suggested load name and Save button; Step 2 (The sights) and Step 4 (The shot) open; The target, The air, The wind, and Spin drift and Coriolis folded to one-line summaries.">
       <figcaption>What the form looks like on a first visit: "The load," "The sights," and "The shot" start open; "The target," "The air," "The wind," and "Spin drift &amp; Coriolis" start folded to a one-line summary. Click any header to open it; the "Collapse all" / "Expand all" link at the top flips every section at once — real state from the live app, not a mockup.</figcaption>
@@ -259,6 +266,8 @@
         <ul>
           <li>Leads with a plain-English "answer line": where your bullet lands at the distance you pick,
             and what to hold to hit your aim point — including a left/right hold once wind is in.</li>
+          <li>Remembers the numbers you were last working with, on this device, and reopens on them —
+            "Start over" returns to the example load whenever you want.</li>
           <li>Chart shows drop <em>from your line of sight</em>, not the bore — matches what you'd
             actually see through a scope.</li>
           <li>Chart overlays: Vitals Zero band and Optimal Sight-in are on by default; Leupold BAS is opt-in.</li>
@@ -527,6 +536,16 @@
         across devices instead.</div>
     </div>
     <div class="trip">
+      <div class="t">The Calculator isn't back on the example — your last numbers are still there</div>
+      <div class="d">That's on purpose: it reopens on whatever you were last working with, and when you
+        switch tabs and come back. It is <em>not</em> a saved load — it's one scratchpad that your next
+        edit overwrites, kept on this device only and never uploaded, even if you're signed in. Use
+        "Save current load" for anything you want to keep. It remembers every Calculator field, wind and
+        the Advanced entries included; it doesn't remember the name you were typing, the "✓ Saved" line,
+        or the distance you picked in the answer line. "Start over" (once your numbers differ from the
+        example) clears it after asking.</div>
+    </div>
+    <div class="trip">
       <div class="t">Opening a saved load doesn't touch your rig</div>
       <div class="d">A saved load carries its own sight height, zero, and conditions from whenever
         you saved it. Your shared "rig" (used by Calculator and Optimal Zero) only changes when you
@@ -560,16 +579,17 @@
       <div class="card">
         <span class="tag">Default</span>
         <h3>Signed out</h3>
-        <p>Every saved load and your shared rig live only in this browser's local storage. Nothing is
-          uploaded anywhere. Convenient and completely private — but tied to this one browser on this
-          one device.</p>
+        <p>Every saved load, your shared rig, and the Calculator's last-used numbers live only in this
+          browser's local storage. Nothing is uploaded anywhere. Convenient and completely private — but
+          tied to this one browser on this one device.</p>
       </div>
       <div class="card">
         <span class="tag on">Optional</span>
         <h3>Signed in</h3>
         <p>An email + password account (confirm the email link to activate) syncs your saved loads and
           rig to the cloud, so the same setups follow you to another device or browser. Nothing beyond
-          those two things is ever collected.</p>
+          those two things is ever collected — the Calculator's last-used numbers, for one, stay on the
+          device you're using and are never uploaded, signed in or not.</p>
       </div>
     </div>
   </section>
